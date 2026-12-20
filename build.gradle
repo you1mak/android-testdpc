@@ -8,7 +8,7 @@ android {
 
     defaultConfig {
         applicationId 'com.afwsamples.testdpc'
-        minSdk 23
+        minSdk 24
         targetSdk 35
         versionCode 9017
         versionName '9.0.17-wp'
