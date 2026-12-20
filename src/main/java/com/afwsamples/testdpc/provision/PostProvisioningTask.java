@@ -38,7 +38,6 @@ import com.afwsamples.testdpc.AddAccountActivity;
 import com.afwsamples.testdpc.FinalizeActivity;
 import com.afwsamples.testdpc.common.LaunchIntentUtil;
 import com.afwsamples.testdpc.common.Util;
-import com.afwsamples.testdpc.cosu.EnableCosuActivity;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
@@ -113,21 +112,14 @@ public class PostProvisioningTask {
     PersistableBundle extras = intent.getParcelableExtra(EXTRA_PROVISIONING_ADMIN_EXTRAS_BUNDLE);
     String packageName = mContext.getPackageName();
     boolean synchronousAuthLaunch = LaunchIntentUtil.isSynchronousAuthLaunch(extras);
-    boolean cosuLaunch = LaunchIntentUtil.isCosuLaunch(extras);
     boolean isProfileOwner = mDevicePolicyManager.isProfileOwnerApp(packageName);
-    boolean isDeviceOwner = mDevicePolicyManager.isDeviceOwnerApp(packageName);
 
-    // Drop out quickly if we're neither profile or device owner.
-    if (!isProfileOwner && !isDeviceOwner) {
+    // Drop out quickly if we're not the profile owner.
+    if (!isProfileOwner) {
       return null;
     }
 
-    if (cosuLaunch) {
-      launch = new Intent(mContext, EnableCosuActivity.class);
-      launch.putExtra(EXTRA_PROVISIONING_ADMIN_EXTRAS_BUNDLE, extras);
-    } else {
-      launch = new Intent(mContext, FinalizeActivity.class);
-    }
+    launch = new Intent(mContext, FinalizeActivity.class);
 
     if (synchronousAuthLaunch) {
       String accountName = LaunchIntentUtil.getAddedAccountName(extras);
@@ -137,10 +129,9 @@ public class PostProvisioningTask {
     }
 
     // For synchronous auth cases, we can assume accounts are already setup (or will be shortly,
-    // as account migration for Profile Owner is asynchronous). For COSU we don't want to show
-    // the account option to the user, as no accounts should be added for now.
-    // In other cases, offer to add an account to the newly configured device/profile.
-    if (!synchronousAuthLaunch && !cosuLaunch) {
+    // as account migration for Profile Owner is asynchronous).
+    // In other cases, offer to add an account to the newly configured profile.
+    if (!synchronousAuthLaunch) {
       AccountManager accountManager = AccountManager.get(mContext);
       Account[] accounts = accountManager.getAccounts();
       if (accounts != null && accounts.length == 0) {

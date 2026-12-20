@@ -1,81 +1,106 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!--
-    Copyright (C) 2018 Google Inc.
-
-    Licensed under the Apache License, Version 2.0 (the "License");
-    you may not use this file except in compliance with the License.
-    You may obtain a copy of the License at
-
-        http://www.apache.org/licenses/LICENSE-2.0
-
-    Unless required by applicable law or agreed to in writing, software
-    distributed under the License is distributed on an "AS IS" BASIS,
-    WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
-    See the License for the specific language governing permissions and
-    limitations under the License.
--->
-<com.google.android.setupdesign.GlifLayout
-    xmlns:android="http://schemas.android.com/apk/res/android"
-    xmlns:app="http://schemas.android.com/apk/res-auto"
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:id="@+id/setup_wizard_layout"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:icon="@drawable/ic_enterprise_blue"
-    app:sucHeaderText="@string/set_up_management_header">
+    android:orientation="vertical"
+    android:background="?android:attr/windowBackground">
 
-    <LinearLayout
-        style="@style/SudContentFrame"
+    <ScrollView
         android:layout_width="match_parent"
-        android:layout_height="match_parent"
-        android:orientation="vertical">
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:fillViewport="true">
 
-        <TextView
-            android:id="@+id/managed_account_desc"
-            style="@style/SudDescription.Glif"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:text="@string/managed_account_message"
-            android:visibility="gone" />
-
-        <TextView
-            android:id="@+id/managed_account_name"
-            style="@style/SudDescription.Glif"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:paddingBottom="@dimen/content_padding_between_text"
-            android:visibility="gone" />
-
-        <TextView
-            android:id="@+id/setup_management_message_id"
-            style="@style/SudDescription.Glif"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:text="@string/setup_management_message" />
-
-        <RadioGroup
-            android:id="@+id/setup_options"
+        <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:orientation="vertical"
-            android:paddingTop="@dimen/content_padding_between_text">
+            android:padding="24dp">
 
-            <RadioButton
-                android:id="@+id/setup_managed_profile"
-                android:layout_width="wrap_content"
+            <ImageView
+                android:layout_width="40dp"
+                android:layout_height="40dp"
+                android:src="@drawable/ic_enterprise_blue"
+                android:contentDescription="@null" />
+
+            <TextView
+                android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:checked="true"
-                android:text="@string/set_up_managed_profile"
+                android:layout_marginTop="16dp"
+                android:text="@string/set_up_management_header"
+                android:textSize="24sp"
+                android:textStyle="bold"
+                android:textColor="?android:attr/textColorPrimary" />
+
+            <TextView
+                android:id="@+id/managed_account_desc"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="12dp"
+                android:text="@string/managed_account_message"
+                android:textSize="14sp"
                 android:visibility="gone" />
 
-            <RadioButton
-                android:id="@+id/setup_device_owner"
-                android:layout_width="wrap_content"
+            <TextView
+                android:id="@+id/managed_account_name"
+                android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:text="@string/set_up_device_owner"
+                android:paddingBottom="@dimen/content_padding_between_text"
+                android:textSize="14sp"
+                android:textStyle="bold"
                 android:visibility="gone" />
-        </RadioGroup>
 
-        <include layout="@layout/provisioning_params_display" />
+            <TextView
+                android:id="@+id/setup_management_message_id"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="12dp"
+                android:text="@string/setup_management_message"
+                android:textSize="15sp"
+                android:textColor="?android:attr/textColorSecondary" />
 
+            <RadioGroup
+                android:id="@+id/setup_options"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:paddingTop="@dimen/content_padding_between_text">
+
+                <RadioButton
+                    android:id="@+id/setup_managed_profile"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:checked="true"
+                    android:text="@string/set_up_managed_profile"
+                    android:visibility="gone" />
+            </RadioGroup>
+
+            <include layout="@layout/provisioning_params_display" />
+        </LinearLayout>
+    </ScrollView>
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="horizontal"
+        android:gravity="end|center_vertical"
+        android:padding="16dp">
+
+        <Button
+            android:id="@+id/setup_exit_button"
+            style="?android:attr/buttonBarButtonStyle"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="@string/exit" />
+
+        <Button
+            android:id="@+id/setup_next_button"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="12dp"
+            android:backgroundTint="@color/primary"
+            android:textColor="@android:color/white"
+            android:text="@android:string/ok" />
     </LinearLayout>
-</com.google.android.setupdesign.GlifLayout>
+</LinearLayout>

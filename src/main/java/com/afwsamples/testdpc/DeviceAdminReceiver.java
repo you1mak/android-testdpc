@@ -78,9 +78,6 @@ public class DeviceAdminReceiver extends android.app.admin.DeviceAdminReceiver {
       case DevicePolicyManager.ACTION_PROFILE_OWNER_CHANGED:
         onProfileOwnerChanged(context);
         break;
-      case DevicePolicyManager.ACTION_DEVICE_OWNER_CHANGED:
-        onDeviceOwnerChanged(context);
-        break;
       default:
         super.onReceive(context, intent);
         break;
@@ -606,15 +603,6 @@ public class DeviceAdminReceiver extends android.app.admin.DeviceAdminReceiver {
         R.string.transfer_ownership_profile_owner_changed_title,
         context.getString(R.string.transfer_ownership_profile_owner_changed_title),
         NotificationUtil.PROFILE_OWNER_CHANGED_ID);
-  }
-
-  private void onDeviceOwnerChanged(Context context) {
-    Log.i(TAG, "onDeviceOwnerChanged");
-    NotificationUtil.showNotification(
-        context,
-        R.string.transfer_ownership_device_owner_changed_title,
-        context.getString(R.string.transfer_ownership_device_owner_changed_title),
-        NotificationUtil.DEVICE_OWNER_CHANGED_ID);
   }
 
   @TargetApi(VERSION_CODES.P)

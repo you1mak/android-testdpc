@@ -99,7 +99,7 @@
         <item name="android:paddingBottom">@dimen/selection_detailed_text_padding_bottom</item>
     </style>
 
-    <style name="SelectionButton" parent="SudGlifButton.Primary">
+    <style name="SelectionButton" parent="android:Widget.Material.Button.Colored">
         <item name="android:textSize">@dimen/selection_detailed_title_size</item>
         <item name="android:textAllCaps">true</item>
         <item name="android:textColor">@android:color/white</item>

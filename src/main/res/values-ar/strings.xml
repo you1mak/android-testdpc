@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="clone_apps_category_title">نسخ التطبيقات الشخصية</string>
+    <string name="clone_apps_title">نسخ تطبيقات من الهاتف إلى ملف العمل</string>
+    <string name="clone_apps_summary">اختر التطبيقات المثبتة في ملفك الشخصي وانسخها إلى ملف العمل (عبر Shizuku)</string>
+    <string name="clone_shizuku_title">حالة Shizuku</string>
+    <string name="clone_status_connecting">جاري الاتصال بـ Shizuku…</string>
+    <string name="clone_status_connecting_desc">جاري تشغيل الخدمة المساعدة لعرض ونسخ تطبيقاتك الشخصية.</string>
+    <string name="clone_status_ready">متصل • %1$s</string>
+    <string name="clone_status_ready_desc">النسخ من الملف الشخصي (user %1$d) ← ملف العمل (user %2$d)</string>
+    <string name="clone_status_permission_needed">مطلوب صلاحية Shizuku</string>
+    <string name="clone_status_unavailable">Shizuku غير متاح</string>
+    <string name="clone_shizuku_not_running">Shizuku لا يعمل أو غير متاح داخل هذا الملف. شغّل Shizuku وامنح التطبيق الصلاحية، أو استخدم النسخ اليدوي باسم الحزمة.</string>
+    <string name="clone_shizuku_outdated">يرجى تحديث Shizuku إلى الإصدار 11 أو أحدث.</string>
+    <string name="clone_shizuku_permission_needed">امنح صلاحية Shizuku حتى يتمكن التطبيق من عرض تطبيقات الهاتف الشخصي ونسخها إلى ملف العمل.</string>
+    <string name="clone_shizuku_denied">تم رفض صلاحية Shizuku. امنح الصلاحية لعرض ونسخ التطبيقات.</string>
+    <string name="clone_shizuku_bind_failed">فشل الاتصال بخدمة Shizuku المساعدة: %1$s</string>
+    <string name="clone_no_work_profile_title">لم يتم العثور على ملف عمل</string>
+    <string name="clone_no_work_profile_desc">أنشئ ملف العمل أولاً قبل نسخ التطبيقات.</string>
+    <string name="clone_grant_shizuku_btn">منح صلاحية Shizuku</string>
+    <string name="clone_retry_btn">إعادة المحاولة</string>
+    <string name="clone_refresh">تحديث</string>
+    <string name="clone_manual_btn">باسم الحزمة</string>
+    <string name="clone_manual_desc">أدخل اسم الحزمة (مثال: com.example.app). يستخدم Shizuku إذا كان متصلاً، وإلا يحاول عبر Profile Owner API.</string>
+    <string name="clone_search_hint">ابحث عن تطبيق بالاسم أو الحزمة…</string>
+    <string name="clone_show_system">إظهار تطبيقات النظام</string>
+    <string name="clone_hide_installed">إخفاء المنسوخة مسبقاً</string>
+    <string name="clone_select_all">تحديد الكل</string>
+    <string name="clone_clear_selection">إلغاء التحديد</string>
+    <string name="clone_selected_btn">نسخ التطبيقات المحددة</string>
+    <string name="clone_selected_count_btn">نسخ %1$d تطبيق محدد</string>
+    <string name="clone_app_installed_badge">مثبّت في ملف العمل</string>
+    <string name="clone_app_system_badge">نظام</string>
+    <string name="clone_empty_list">لا توجد تطبيقات مطابقة.</string>
+    <string name="clone_empty_need_shizuku">شغّل Shizuku وامنح الصلاحية لاستعراض تطبيقات ملفك الشخصي.</string>
+    <string name="clone_load_failed">فشل تحميل التطبيقات: %1$s</string>
+    <string name="clone_progress_title">جاري نسخ التطبيقات…</string>
+    <string name="clone_progress_message">جاري التحضير (%1$d/%2$d)…</string>
+    <string name="clone_progress_item">جاري النسخ (%1$d/%2$d):\n%3$s</string>
+    <string name="clone_result_title">اكتمل النسخ</string>
+    <string name="clone_result_success">تم النسخ بنجاح: %1$d</string>
+    <string name="clone_result_already">مثبّت مسبقاً: %1$d</string>
+    <string name="clone_result_failed">فشل: %1$d</string>
+    <string name="clone_dpm_failed">لم يتمكن Profile Owner API من نسخ هذا التطبيق. يرجى تشغيل Shizuku والمحاولة مجدداً.</string>
+</resources>

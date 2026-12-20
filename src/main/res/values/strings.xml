@@ -1321,4 +1321,48 @@
     <string name="credential_manager_policy_applied_toast">Policy has been applied</string>
     <string name="credential_manager_policy_title">Enter package name of Credential Provider</string>
 
+    <!-- App Cloning (Personal -> Work Profile) -->
+    <string name="clone_apps_category_title">Clone Personal Apps</string>
+    <string name="clone_apps_title">Clone apps from personal profile</string>
+    <string name="clone_apps_summary">Select apps installed on your personal profile and copy them into this work profile (via Shizuku)</string>
+    <string name="clone_shizuku_title">Shizuku Status</string>
+    <string name="clone_status_connecting">Connecting to Shizuku...</string>
+    <string name="clone_status_connecting_desc">Starting privileged helper service to list and clone personal apps.</string>
+    <string name="clone_status_ready">Connected • %1$s</string>
+    <string name="clone_status_ready_desc">Cloning from Personal Profile (user %1$d) → Work Profile (user %2$d)</string>
+    <string name="clone_status_permission_needed">Shizuku permission required</string>
+    <string name="clone_status_unavailable">Shizuku not available</string>
+    <string name="clone_shizuku_not_running">Shizuku is not running or not reachable from this profile. Start Shizuku and authorize this app, or use Manual Clone below.</string>
+    <string name="clone_shizuku_outdated">Please update Shizuku to version 11 or newer.</string>
+    <string name="clone_shizuku_permission_needed">Grant Shizuku permission so this app can list your personal apps and clone them into the work profile.</string>
+    <string name="clone_shizuku_denied">Shizuku permission was denied. Grant it to list and clone personal apps.</string>
+    <string name="clone_shizuku_bind_failed">Failed to connect to Shizuku helper: %1$s</string>
+    <string name="clone_no_work_profile_title">No work profile found</string>
+    <string name="clone_no_work_profile_desc">Create a work profile first before cloning apps.</string>
+    <string name="clone_grant_shizuku_btn">Grant Shizuku</string>
+    <string name="clone_retry_btn">Retry</string>
+    <string name="clone_refresh">Refresh</string>
+    <string name="clone_manual_btn">By package name</string>
+    <string name="clone_manual_desc">Enter the exact package name (e.g. com.example.app). Uses Shizuku if connected, otherwise Profile Owner installExistingPackage API.</string>
+    <string name="clone_search_hint">Search apps by name or package…</string>
+    <string name="clone_show_system">Show system apps</string>
+    <string name="clone_hide_installed">Hide already cloned</string>
+    <string name="clone_select_all">Select all</string>
+    <string name="clone_clear_selection">Clear</string>
+    <string name="clone_selected_btn">Clone selected apps</string>
+    <string name="clone_selected_count_btn">Clone %1$d selected app(s)</string>
+    <string name="clone_app_installed_badge">Already in work profile</string>
+    <string name="clone_app_system_badge">System</string>
+    <string name="clone_empty_list">No matching apps found.</string>
+    <string name="clone_empty_need_shizuku">Start and authorize Shizuku to browse apps from your personal profile.</string>
+    <string name="clone_load_failed">Failed to load apps: %1$s</string>
+    <string name="clone_progress_title">Cloning apps…</string>
+    <string name="clone_progress_message">Preparing (%1$d/%2$d)…</string>
+    <string name="clone_progress_item">Cloning (%1$d/%2$d):\n%3$s</string>
+    <string name="clone_result_title">Cloning complete</string>
+    <string name="clone_result_success">Cloned successfully: %1$d</string>
+    <string name="clone_result_already">Already installed: %1$d</string>
+    <string name="clone_result_failed">Failed: %1$d</string>
+    <string name="clone_dpm_failed">Profile Owner API could not clone this app. Please start Shizuku and try again.</string>
+
 </resources>

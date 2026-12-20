@@ -32,10 +32,19 @@
         android:key="enrollment_specific_id"
         android:selectable="false"
         android:title="@string/enrollment_specific_id"
-        testdpc:admin="deviceOwner|profileOwner"
+        testdpc:admin="profileOwner"
         testdpc:delegation="delegation-cert-install"
         testdpc:permission="android.permission.MANAGE_DEVICE_POLICY_CERTIFICATES"
         testdpc:minSdkVersion="S" />
+
+    <PreferenceCategory android:title="@string/clone_apps_category_title">
+        <com.afwsamples.testdpc.common.preference.DpcPreference
+            android:key="clone_apps_from_personal"
+            android:title="@string/clone_apps_title"
+            android:summary="@string/clone_apps_summary"
+            testdpc:admin="any"
+            testdpc:minSdkVersion="M" />
+    </PreferenceCategory>
 
     <PreferenceCategory android:title="@string/accessibility_title">
         <com.afwsamples.testdpc.common.preference.DpcPreference
@@ -88,14 +97,9 @@
 
     <PreferenceCategory android:title="@string/telephony_title">
         <com.afwsamples.testdpc.common.preference.DpcPreference
-            android:key="manage_override_apn"
-            android:title="@string/manage_override_apn"
-            testdpc:admin="deviceOwner"
-            testdpc:minSdkVersion="P" />
-        <com.afwsamples.testdpc.common.preference.DpcPreference
             android:key="manage_esim"
             android:title="@string/manage_esim"
-            testdpc:admin="deviceOwner|orgOwnedProfileOwner|profileOwner"
+            testdpc:admin="orgOwnedProfileOwner|profileOwner"
             testdpc:minSdkVersion="V" />
     </PreferenceCategory>
 
@@ -153,21 +157,9 @@
         <com.afwsamples.testdpc.common.preference.DpcPreference
             android:key="install_existing_packages"
             android:title="@string/install_existing_packages_title"
-            testdpc:admin="deviceOwner|profileOwner"
+            testdpc:admin="profileOwner"
             testdpc:minSdkVersion="P"
             testdpc:delegation="delegation-install-existing-package" />
-        <com.afwsamples.testdpc.common.preference.DpcPreference
-            android:key="install_apk_package"
-            android:title="@string/install_apk_package_title"
-            testdpc:minSdkVersion="M"
-            testdpc:admin="deviceOwner"
-            testdpc:delegation="delegation-package-installation" />
-        <com.afwsamples.testdpc.common.preference.DpcPreference
-            android:key="uninstall_package"
-            android:title="@string/uninstall_packages_title"
-            testdpc:minSdkVersion="M"
-            testdpc:admin="deviceOwner"
-            testdpc:delegation="delegation-package-installation" />
         <com.afwsamples.testdpc.common.preference.DpcPreference
             android:key="hide_apps"
             android:title="@string/hide_apps_title"
@@ -205,13 +197,7 @@
         <com.afwsamples.testdpc.common.preference.DpcPreference
             android:key="clear_app_data"
             android:title="@string/clear_app_data_title"
-            testdpc:admin="deviceOwner|profileOwner"
-            testdpc:minSdkVersion="P" />
-        <com.afwsamples.testdpc.common.preference.DpcPreference
-            android:key="keep_uninstalled_packages"
-            android:title="@string/keep_uninstalled_packages"
-            testdpc:admin="deviceOwner"
-            testdpc:delegation="delegation-keep-uninstalled-packages"
+            testdpc:admin="profileOwner"
             testdpc:minSdkVersion="P" />
         <com.afwsamples.testdpc.common.preference.DpcPreference
             android:key="managed_configurations"
@@ -295,12 +281,6 @@
             android:title="@string/disable_screen_capture_on_parent"
             testdpc:admin="orgOwnedProfileOwner"
             testdpc:minSdkVersion="R" />
-        <com.afwsamples.testdpc.common.preference.DpcSwitchPreference
-            android:key="mute_audio"
-            android:title="@string/mute_audio"
-            testdpc:admin="deviceOwner|profileOwner"
-            testdpc:minSdkVersion="L"
-            testdpc:user="notManagedProfile" />
     </PreferenceCategory>
 
     <PreferenceCategory android:title="@string/certificate_management_title">
@@ -389,11 +369,6 @@
             testdpc:admin="any"
             testdpc:minSdkVersion="S" />
         <com.afwsamples.testdpc.common.preference.DpcPreference
-            android:key="remove_not_owned_wifi_configurations"
-            android:title="@string/remove_not_owned_wifi_configurations"
-            testdpc:admin="deviceOwner"
-            testdpc:minSdkVersion="S" />
-        <com.afwsamples.testdpc.common.preference.DpcPreference
             android:key="show_wifi_mac_address"
             android:title="@string/show_wifi_mac_address"
             testdpc:minSdkVersion="N"
@@ -480,8 +455,8 @@
             android:inputType="textPassword"
             android:key="reset_password"
             android:title="@string/reset_password"
-            testdpc:admin="deviceOwner"
-            testdpc:minSdkVersion="L" />
+            testdpc:admin="profileOwner"
+            testdpc:minSdkVersion="N" />
         <com.afwsamples.testdpc.common.preference.DpcPreference
             android:key="lock_now"
             android:title="@string/lock_now"
@@ -566,15 +541,6 @@
             testdpc:user="managedProfile" />
     </PreferenceCategory>
 
-    <PreferenceCategory android:title="@string/bind_device_admin_category_title">
-        <!-- custom constraint: bindDeviceAdminTargetUsers == 1 -->
-        <com.afwsamples.testdpc.common.preference.DpcPreference
-            android:key="bind_device_admin_policies"
-            android:title="@string/bind_device_admin_policy_title"
-            testdpc:admin="deviceOwner"
-            testdpc:minSdkVersion="O" />
-    </PreferenceCategory>
-
     <PreferenceCategory android:title="@string/networking_management_title">
         <com.afwsamples.testdpc.common.preference.DpcPreference
             android:key="network_stats"
@@ -584,7 +550,7 @@
         <com.afwsamples.testdpc.common.preference.DpcPreference
             android:key="set_always_on_vpn"
             android:title="@string/set_always_on_vpn"
-            testdpc:admin="deviceOwner|profileOwner"
+            testdpc:admin="profileOwner"
             testdpc:minSdkVersion="N" />
         <com.afwsamples.testdpc.common.preference.DpcSwitchPreference
             android:key="set_get_preferential_network_service_status"
@@ -598,21 +564,6 @@
             testdpc:admin="profileOwner"
             testdpc:minSdkVersion="S"
             testdpc:user="managedProfile" />
-        <com.afwsamples.testdpc.common.preference.DpcPreference
-            android:key="set_global_http_proxy"
-            android:title="@string/set_global_http_proxy"
-            testdpc:admin="deviceOwner"
-            testdpc:minSdkVersion="L" />
-        <com.afwsamples.testdpc.common.preference.DpcPreference
-            android:key="clear_global_http_proxy"
-            android:title="@string/clear_global_http_proxy"
-            testdpc:admin="deviceOwner"
-            testdpc:minSdkVersion="L" />
-        <com.afwsamples.testdpc.common.preference.DpcPreference
-            android:key="set_private_dns_mode"
-            android:title="@string/set_global_private_dns"
-            testdpc:admin="deviceOwner"
-            testdpc:minSdkVersion="Q" />
     </PreferenceCategory>
 
     <PreferenceCategory android:title="@string/permission_management">
@@ -628,46 +579,6 @@
             testdpc:admin="deviceOwner|profileOwner"
             testdpc:minSdkVersion="M"
             testdpc:delegation="delegation-permission-grant" />
-    </PreferenceCategory>
-
-    <PreferenceCategory android:title="@string/single_use_devices">
-        <!-- custom constraint: validateAffiliatedUserAfterP -->
-        <!-- custom constraint: validateDeviceOwnerBeforeP -->
-        <com.afwsamples.testdpc.common.preference.DpcPreference
-            android:key="disable_status_bar"
-            android:title="@string/disable_status_bar"
-            testdpc:admin="deviceOwner|profileOwner"
-            testdpc:minSdkVersion="M"
-            testdpc:user="notManagedProfile" />
-        <!-- custom constraint: validateAffiliatedUserAfterP -->
-        <!-- custom constraint: validateDeviceOwnerBeforeP -->
-        <com.afwsamples.testdpc.common.preference.DpcPreference
-            android:key="reenable_status_bar"
-            android:title="@string/reenable_status_bar"
-            testdpc:admin="deviceOwner|profileOwner"
-            testdpc:minSdkVersion="M"
-            testdpc:user="notManagedProfile" />
-        <!-- custom constraint: validateAffiliatedUserAfterP -->
-        <!-- custom constraint: validateDeviceOwnerBeforeP -->
-        <com.afwsamples.testdpc.common.preference.DpcPreference
-            android:key="disable_keyguard"
-            android:title="@string/disable_keyguard"
-            testdpc:admin="deviceOwner|profileOwner"
-            testdpc:minSdkVersion="M"
-            testdpc:user="notManagedProfile" />
-        <!-- custom constraint: validateAffiliatedUserAfterP -->
-        <!-- custom constraint: validateDeviceOwnerBeforeP -->
-        <com.afwsamples.testdpc.common.preference.DpcPreference
-            android:key="reenable_keyguard"
-            android:title="@string/reenable_keyguard"
-            testdpc:admin="deviceOwner|profileOwner"
-            testdpc:minSdkVersion="M"
-            testdpc:user="notManagedProfile" />
-        <com.afwsamples.testdpc.common.preference.DpcPreference
-            android:key="start_kiosk_mode"
-            android:title="@string/start_kiosk_mode"
-            testdpc:admin="deviceOwner"
-            testdpc:minSdkVersion="M" />
     </PreferenceCategory>
 
     <PreferenceCategory android:title="@string/system_update_management">
@@ -691,64 +602,9 @@
 
     <PreferenceCategory android:title="@string/user_management">
         <com.afwsamples.testdpc.common.preference.DpcPreference
-            android:key="create_managed_profile"
-            android:title="@string/create_managed_profile"
-            testdpc:admin="deviceOwner"
-            testdpc:minSdkVersion="O"
-            testdpc:user="primaryUser" />
-        <com.afwsamples.testdpc.common.preference.DpcPreference
-            android:key="create_and_manage_user"
-            android:title="@string/create_and_manage_user"
-            testdpc:admin="deviceOwner"
-            testdpc:minSdkVersion="L"
-            testdpc:user="primaryUser" />
-        <com.afwsamples.testdpc.common.preference.DpcPreference
-            android:key="remove_user"
-            android:title="@string/remove_user"
-            testdpc:admin="deviceOwner"
-            testdpc:minSdkVersion="L"
-            testdpc:user="primaryUser" />
-        <com.afwsamples.testdpc.common.preference.DpcPreference
-            android:key="switch_user"
-            android:title="@string/switch_user"
-            testdpc:admin="deviceOwner"
-            testdpc:minSdkVersion="P"
-            testdpc:user="primaryUser" />
-        <com.afwsamples.testdpc.common.preference.DpcPreference
-            android:key="start_user_in_background"
-            android:title="@string/start_user_in_background"
-            testdpc:admin="deviceOwner"
-            testdpc:minSdkVersion="P"
-            testdpc:user="primaryUser" />
-        <com.afwsamples.testdpc.common.preference.DpcPreference
-            android:key="stop_user"
-            android:title="@string/stop_user"
-            testdpc:admin="deviceOwner"
-            testdpc:minSdkVersion="P"
-            testdpc:user="primaryUser" />
-        <!-- custom constraint: validateAffiliatedUserAfterP -->
-        <com.afwsamples.testdpc.common.preference.DpcPreference
-            android:key="logout_user"
-            android:title="@string/logout_user"
-            testdpc:admin="deviceOwner|profileOwner"
-            testdpc:minSdkVersion="P"
-            testdpc:user="secondaryUser" />
-        <com.afwsamples.testdpc.common.preference.DpcSwitchPreference
-            android:key="enable_logout"
-            android:title="@string/enable_logout"
-            testdpc:admin="deviceOwner"
-            testdpc:minSdkVersion="P"
-            testdpc:user="primaryUser" />
-        <com.afwsamples.testdpc.common.preference.DpcPreference
-            android:key="set_user_session_message"
-            android:title="@string/set_user_session_message"
-            testdpc:admin="deviceOwner"
-            testdpc:minSdkVersion="P"
-            testdpc:user="primaryUser" />
-        <com.afwsamples.testdpc.common.preference.DpcPreference
             android:key="set_affiliation_ids"
             android:title="@string/manage_affiliation_ids"
-            testdpc:admin="deviceOwner|profileOwner"
+            testdpc:admin="profileOwner"
             testdpc:minSdkVersion="O"
             testdpc:user="any" />
         <com.afwsamples.testdpc.common.preference.DpcPreference
@@ -760,7 +616,7 @@
         <com.afwsamples.testdpc.common.preference.DpcPreference
             android:key="ephemeral_user"
             android:title="@string/ephemeral_user"
-            testdpc:admin="deviceOwner|profileOwner"
+            testdpc:admin="profileOwner"
             testdpc:minSdkVersion="P"
             testdpc:user="any" />
     </PreferenceCategory>
@@ -781,26 +637,11 @@
     </PreferenceCategory>
 
     <PreferenceCategory android:title="@string/settings_management_title">
-        <com.afwsamples.testdpc.common.preference.DpcSwitchPreference
-            android:key="stay_on_while_plugged_in"
-            android:title="@string/stay_on_while_plugged_in"
-            testdpc:admin="deviceOwner"
-            testdpc:minSdkVersion="M" />
         <!-- custom constraint: DISALLOW_INSTALL_UNKNOWN_SOURCES -->
         <com.afwsamples.testdpc.common.preference.DpcSwitchPreference
             android:key="install_nonmarket_apps"
             android:title="@string/install_non_market_apps"
-            testdpc:admin="deviceOwner|profileOwner"
-            testdpc:minSdkVersion="L" />
-        <com.afwsamples.testdpc.common.preference.DpcSwitchPreference
-            android:key="set_location_enabled"
-            android:title="@string/set_location_enabled"
-            testdpc:admin="deviceOwner"
-            testdpc:minSdkVersion="R" />
-        <com.afwsamples.testdpc.common.preference.DpcSwitchPreference
-            android:key="set_location_mode"
-            android:title="@string/set_location_mode"
-            testdpc:admin="deviceOwner"
+            testdpc:admin="profileOwner"
             testdpc:minSdkVersion="L" />
     </PreferenceCategory>
 
@@ -821,93 +662,71 @@
         <com.afwsamples.testdpc.common.preference.DpcEditTextPreference
             android:key="set_device_organization_name"
             android:title="@string/set_organization_name"
-            testdpc:admin="deviceOwner|profileOwner"
+            testdpc:admin="profileOwner"
             testdpc:minSdkVersion="O" />
-        <!-- custom constraint: validateDeviceOwnerBeforeO -->
-        <com.afwsamples.testdpc.common.preference.DpcSwitchPreference
-            android:key="set_auto_time_required"
-            android:title="@string/set_auto_time_required"
-            testdpc:admin="deviceOwner|profileOwner"
-            testdpc:user="notManagedProfile"
-            testdpc:minSdkVersion="L" />
         <com.afwsamples.testdpc.common.preference.DpcSwitchPreference
             android:key="set_auto_time"
             android:title="@string/set_auto_time"
-            testdpc:admin="deviceOwner|orgOwnedProfileOwner"
+            testdpc:admin="orgOwnedProfileOwner"
             testdpc:minSdkVersion="R" />
         <com.afwsamples.testdpc.common.preference.DpcSwitchPreference
             android:key="set_auto_time_zone"
             android:title="@string/set_auto_time_zone"
-            testdpc:admin="deviceOwner|orgOwnedProfileOwner"
+            testdpc:admin="orgOwnedProfileOwner"
             testdpc:minSdkVersion="R" />
         <com.afwsamples.testdpc.common.preference.DpcSwitchPreference
             android:key="enable_security_logging"
             android:title="@string/enable_security_logging"
-            testdpc:admin="deviceOwner|orgOwnedProfileOwner"
+            testdpc:admin="orgOwnedProfileOwner"
             testdpc:delegation="delegation-security-logging"
             testdpc:minSdkVersion="N" />
         <!-- custom constraint: securityLoggingChecker -->
         <com.afwsamples.testdpc.common.preference.DpcPreference
             android:key="request_security_logs"
             android:title="@string/request_security_logs"
-            testdpc:admin="deviceOwner|orgOwnedProfileOwner"
+            testdpc:admin="orgOwnedProfileOwner"
             testdpc:delegation="delegation-security-logging"
             testdpc:minSdkVersion="N" />
         <!-- custom constraint: securityLoggingChecker -->
         <com.afwsamples.testdpc.common.preference.DpcPreference
             android:key="request_pre_reboot_security_logs"
             android:title="@string/request_pre_reboot_security_logs"
-            testdpc:admin="deviceOwner|orgOwnedProfileOwner"
+            testdpc:admin="orgOwnedProfileOwner"
             testdpc:delegation="delegation-security-logging"
             testdpc:minSdkVersion="N" />
         <com.afwsamples.testdpc.common.preference.DpcSwitchPreference
             android:key="enable_network_logging"
             android:title="@string/enable_network_logging"
-            testdpc:admin="deviceOwner|profileOwner"
+            testdpc:admin="profileOwner"
             testdpc:delegation="delegation-network-logging"
             testdpc:minSdkVersion="O" />
         <!-- custom constraint: networkLoggingEnabled -->
         <com.afwsamples.testdpc.common.preference.DpcPreference
             android:key="request_network_logs"
             android:title="@string/request_network_logs"
-            testdpc:admin="deviceOwner|profileOwner"
+            testdpc:admin="profileOwner"
             testdpc:delegation="delegation-network-logging"
             testdpc:minSdkVersion="O" />
-        <com.afwsamples.testdpc.common.preference.DpcPreference
-            android:key="request_bugreport"
-            android:title="@string/request_bugreport"
-            testdpc:admin="deviceOwner"
-            testdpc:minSdkVersion="N" />
         <!-- custom constraint: validateDeviceOwnerBeforeQ -->
         <com.afwsamples.testdpc.common.preference.DpcSwitchPreference
             android:key="enable_backup_service"
             android:title="@string/enable_backup_service"
-            testdpc:admin="deviceOwner|profileOwner"
+            testdpc:admin="profileOwner"
             testdpc:minSdkVersion="O" />
         <com.afwsamples.testdpc.common.preference.DpcSwitchPreference
             android:key="common_criteria_mode"
             android:title="@string/common_criteria_mode"
-            testdpc:admin="deviceOwner|orgOwnedProfileOwner"
+            testdpc:admin="orgOwnedProfileOwner"
             testdpc:minSdkVersion="R" />
         <com.afwsamples.testdpc.common.preference.DpcSwitchPreference
             android:key="enable_usb_data_signaling"
             android:title="@string/enable_usb_data_signaling"
-            testdpc:admin="deviceOwner|orgOwnedProfileOwner"
+            testdpc:admin="orgOwnedProfileOwner"
             testdpc:minSdkVersion="S" />
-        <com.afwsamples.testdpc.common.preference.DpcPreference
-            android:key="remove_device_owner"
-            android:title="@string/remove_device_owner"
-            testdpc:admin="deviceOwner"
-            testdpc:minSdkVersion="L" />
-        <com.afwsamples.testdpc.common.preference.DpcPreference
-            android:key="reboot"
-            android:title="@string/reboot"
-            testdpc:admin="deviceOwner"
-            testdpc:minSdkVersion="N" />
         <com.afwsamples.testdpc.common.preference.DpcPreference
             android:key="set_factory_reset_protection_policy"
             android:title="@string/set_factory_reset_protection_policy"
-            testdpc:admin="deviceOwner|orgOwnedProfileOwner"
+            testdpc:admin="orgOwnedProfileOwner"
             testdpc:minSdkVersion="R" />
         <com.afwsamples.testdpc.common.preference.DpcSwitchPreference
             android:key="suspend_personal_apps"

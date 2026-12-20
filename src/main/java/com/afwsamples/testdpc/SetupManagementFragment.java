@@ -16,7 +16,6 @@
 
 package com.afwsamples.testdpc;
 
-import static android.app.admin.DevicePolicyManager.ACTION_PROVISION_MANAGED_DEVICE;
 import static android.app.admin.DevicePolicyManager.ACTION_PROVISION_MANAGED_PROFILE;
 import static android.app.admin.DevicePolicyManager.EXTRA_PROVISIONING_ACCOUNT_TO_MIGRATE;
 import static android.app.admin.DevicePolicyManager.EXTRA_PROVISIONING_ADMIN_EXTRAS_BUNDLE;
@@ -42,6 +41,7 @@ import android.os.PersistableBundle;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
+import android.widget.Button;
 import android.widget.CheckBox;
 import android.widget.ImageButton;
 import android.widget.ImageView;
@@ -52,12 +52,7 @@ import com.afwsamples.testdpc.common.ColorPicker;
 import com.afwsamples.testdpc.common.LaunchIntentUtil;
 import com.afwsamples.testdpc.common.ProvisioningStateUtil;
 import com.afwsamples.testdpc.common.Util;
-import com.google.android.setupcompat.template.FooterBarMixin;
-import com.google.android.setupcompat.template.FooterButton;
-import com.google.android.setupdesign.GlifLayout;
-import java.security.SecureRandom;
 import java.util.Collections;
-import java.util.Set;
 
 /**
  * This {@link Fragment} shows the UI that allows the user to start the setup of a managed profile
@@ -71,14 +66,13 @@ public class SetupManagementFragment extends Fragment
   public static final String FRAGMENT_TAG = "SetupManagementFragment";
 
   private static final int REQUEST_PROVISION_MANAGED_PROFILE = 1;
-  private static final int REQUEST_PROVISION_DEVICE_OWNER = 2;
   private static final int REQUEST_GET_LOGO = 3;
 
   private static final int NO_COLOR_SPECIFIED = -1;
 
   private TextView mSetupManagementMessage;
   private RadioGroup mSetupOptions;
-  private FooterButton mNavigationNextButton;
+  private Button mNavigationNextButton;
   private CheckBox mSkipUserConsent;
   private CheckBox mSkipEncryption;
   private CheckBox mKeepAccountMigrated;
@@ -104,30 +98,10 @@ public class SetupManagementFragment extends Fragment
     }
 
     View view = inflater.inflate(R.layout.setup_management_fragment, container, false);
-    GlifLayout layout = view.findViewById(R.id.setup_wizard_layout);
 
-    FooterBarMixin mixin = layout.getMixin(FooterBarMixin.class);
-
-    Context context = getActivity();
-
-    FooterButton nextButton =
-        new FooterButton.Builder(context)
-            .setText(R.string.sud_next_button_label)
-            .setListener(this::onNavigateNext)
-            .setButtonType(FooterButton.ButtonType.NEXT)
-            .setTheme(R.style.SudGlifButton_Primary)
-            .build();
-    FooterButton exitButton =
-        new FooterButton.Builder(context)
-            .setText(R.string.exit)
-            .setListener(this::onNavigateBack)
-            .setButtonType(FooterButton.ButtonType.OTHER)
-            .setTheme(R.style.SudGlifButtonBar_Stackable)
-            .build();
-    mixin.setPrimaryButton(nextButton);
-    mixin.setSecondaryButton(exitButton);
-
-    mNavigationNextButton = nextButton;
+    mNavigationNextButton = view.findViewById(R.id.setup_next_button);
+    mNavigationNextButton.setOnClickListener(this::onNavigateNext);
+    view.findViewById(R.id.setup_exit_button).setOnClickListener(this::onNavigateBack);
 
     mSetupManagementMessage = (TextView) view.findViewById(R.id.setup_management_message_id);
     mSetupOptions = (RadioGroup) view.findViewById(R.id.setup_options);
@@ -201,28 +175,9 @@ public class SetupManagementFragment extends Fragment
   }
 
   private void setProvisioningModeSpecificUI() {
-    final int setUpOptionId = mSetupOptions.getCheckedRadioButtonId();
-    final boolean isManagedProfileAction = setUpOptionId == R.id.setup_managed_profile;
-    final boolean isManagedDeviceAction = setUpOptionId == R.id.setup_device_owner;
-    mSkipUserConsent.setVisibility(
-        Util.SDK_INT >= VERSION_CODES.O
-                && isManagedProfileAction
-                && Util.isDeviceOwner(getActivity())
-            ? View.VISIBLE
-            : View.GONE);
-    mKeepAccountMigrated.setVisibility(
-        Util.SDK_INT >= VERSION_CODES.O && isManagedProfileAction ? View.VISIBLE : View.GONE);
-    mSkipEncryption.setVisibility(
-        (isManagedProfileAction && Util.SDK_INT >= VERSION_CODES.N)
-                || (isManagedDeviceAction && Util.SDK_INT >= VERSION_CODES.M)
-            ? View.VISIBLE
-            : View.GONE);
-
-    // If TestDpc is already a device owner, but can create a managed profile, show a different
-    // message.
-    if (Util.isDeviceOwner(getActivity())) {
-      mSetupManagementMessage.setText(R.string.setup_management_message_for_do);
-    }
+    mSkipUserConsent.setVisibility(View.GONE);
+    mKeepAccountMigrated.setVisibility(Util.SDK_INT >= VERSION_CODES.O ? View.VISIBLE : View.GONE);
+    mSkipEncryption.setVisibility(Util.SDK_INT >= VERSION_CODES.N ? View.VISIBLE : View.GONE);
   }
 
   private void maybeLaunchProvisioning(String intentAction, int requestCode) {
@@ -285,26 +240,7 @@ public class SetupManagementFragment extends Fragment
   }
 
   private void maybePassAffiliationIds(Intent intent, PersistableBundle adminExtras) {
-    if (Util.isDeviceOwner(getActivity())
-        && ACTION_PROVISION_MANAGED_PROFILE.equals(intent.getAction())
-        && Util.SDK_INT >= VERSION_CODES.O) {
-      passAffiliationIds(intent, adminExtras);
-    }
-  }
-
-  @TargetApi(VERSION_CODES.O)
-  private void passAffiliationIds(Intent intent, PersistableBundle adminExtras) {
-    DevicePolicyManagerGateway dpmg = new DevicePolicyManagerGatewayImpl(getActivity());
-    Set<String> ids = dpmg.getAffiliationIds();
-    String affiliationId = null;
-    if (ids.size() == 0) {
-      SecureRandom randomGenerator = new SecureRandom();
-      affiliationId = Integer.toString(randomGenerator.nextInt(1000000));
-      dpmg.setAffiliationIds(Collections.singleton(affiliationId));
-    } else {
-      affiliationId = ids.iterator().next();
-    }
-    adminExtras.putString(LaunchIntentUtil.EXTRA_AFFILIATION_ID, affiliationId);
+    // Device Owner affiliation flow removed; Work Profile only.
   }
 
   /** @return true if we can launch the intent */
@@ -396,10 +332,7 @@ public class SetupManagementFragment extends Fragment
   private void showNoProvisioningPossibleUI() {
     mNavigationNextButton.setVisibility(View.GONE);
     TextView textView = (TextView) getView().findViewById(R.id.setup_management_message_id);
-    textView.setText(
-        Util.isDeviceOwner(getActivity())
-            ? R.string.provisioning_not_possible_for_do
-            : R.string.provisioning_not_possible);
+    textView.setText(R.string.provisioning_not_possible);
   }
 
   /**
@@ -408,12 +341,7 @@ public class SetupManagementFragment extends Fragment
    * @return false if none of the provisioning method is visible
    */
   private boolean setProvisioningMethodsVisibility() {
-    boolean hasProvisioningOption = false;
-    hasProvisioningOption |=
-        setVisibility(ACTION_PROVISION_MANAGED_PROFILE, R.id.setup_managed_profile);
-    hasProvisioningOption |=
-        setVisibility(ACTION_PROVISION_MANAGED_DEVICE, R.id.setup_device_owner);
-    return hasProvisioningOption;
+    return setVisibility(ACTION_PROVISION_MANAGED_PROFILE, R.id.setup_managed_profile);
   }
 
   private boolean setVisibility(String action, int radioButtonId) {
@@ -431,7 +359,6 @@ public class SetupManagementFragment extends Fragment
 
     switch (requestCode) {
       case REQUEST_PROVISION_MANAGED_PROFILE:
-      case REQUEST_PROVISION_DEVICE_OWNER:
         if (resultCode == Activity.RESULT_OK) {
           // Success, finish the enclosing activity. NOTE: Only finish once we're done
           // here, as in synchronous auth cases we don't want the user to return to the
@@ -485,11 +412,7 @@ public class SetupManagementFragment extends Fragment
   }
 
   public void onNavigateNext(View view) {
-    if (mSetupOptions.getCheckedRadioButtonId() == R.id.setup_managed_profile) {
-      maybeLaunchProvisioning(ACTION_PROVISION_MANAGED_PROFILE, REQUEST_PROVISION_MANAGED_PROFILE);
-    } else {
-      maybeLaunchProvisioning(ACTION_PROVISION_MANAGED_DEVICE, REQUEST_PROVISION_DEVICE_OWNER);
-    }
+    maybeLaunchProvisioning(ACTION_PROVISION_MANAGED_PROFILE, REQUEST_PROVISION_MANAGED_PROFILE);
   }
 
   private Intent getGetContentIntent() {

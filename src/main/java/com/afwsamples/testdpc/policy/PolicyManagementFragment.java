@@ -117,12 +117,12 @@ import com.afwsamples.testdpc.common.ReflectionUtil.ReflectionIsTemporaryExcepti
 import com.afwsamples.testdpc.common.UserArrayAdapter;
 import com.afwsamples.testdpc.common.Util;
 import com.afwsamples.testdpc.common.preference.CustomConstraint;
+import com.afwsamples.testdpc.clone.CloneAppsFragment;
 import com.afwsamples.testdpc.common.preference.DpcEditTextPreference;
 import com.afwsamples.testdpc.common.preference.DpcPreference;
 import com.afwsamples.testdpc.common.preference.DpcPreferenceBase;
 import com.afwsamples.testdpc.common.preference.DpcPreferenceHelper;
 import com.afwsamples.testdpc.common.preference.DpcSwitchPreference;
-import com.afwsamples.testdpc.comp.BindDeviceAdminFragment;
 import com.afwsamples.testdpc.policy.blockuninstallation.BlockUninstallationInfoArrayAdapter;
 import com.afwsamples.testdpc.policy.certificate.DelegatedCertInstallerFragment;
 import com.afwsamples.testdpc.policy.keyguard.LockScreenPolicyFragment.Container;
@@ -130,12 +130,10 @@ import com.afwsamples.testdpc.policy.keyguard.PasswordConstraintsFragment;
 import com.afwsamples.testdpc.policy.keymanagement.GenerateKeyAndCertificateTask;
 import com.afwsamples.testdpc.policy.keymanagement.KeyGenerationParameters;
 import com.afwsamples.testdpc.policy.keymanagement.SignAndVerifyTask;
-import com.afwsamples.testdpc.policy.locktask.KioskModeActivity;
 import com.afwsamples.testdpc.policy.locktask.LockTaskAppInfoArrayAdapter;
 import com.afwsamples.testdpc.policy.locktask.SetLockTaskFeaturesFragment;
 import com.afwsamples.testdpc.policy.networking.AlwaysOnVpnFragment;
 import com.afwsamples.testdpc.policy.networking.NetworkUsageStatsFragment;
-import com.afwsamples.testdpc.policy.networking.PrivateDnsModeFragment;
 import com.afwsamples.testdpc.policy.resetpassword.ResetPasswordWithTokenFragment;
 import com.afwsamples.testdpc.policy.systemupdatepolicy.SystemUpdatePolicyFragment;
 import com.afwsamples.testdpc.policy.wifimanagement.WifiConfigCreationDialog;
@@ -282,6 +280,7 @@ public class PolicyManagementFragment extends BaseSearchablePolicyPreferenceFrag
   private static final String CAPTURE_IMAGE_KEY = "capture_image";
   private static final String CAPTURE_VIDEO_KEY = "capture_video";
   private static final String CHECK_LOCK_TASK_PERMITTED_KEY = "check_lock_task_permitted";
+  private static final String CLONE_APPS_FROM_PERSONAL_KEY = "clone_apps_from_personal";
   private static final String CREATE_MANAGED_PROFILE_KEY = "create_managed_profile";
   private static final String CREATE_AND_MANAGE_USER_KEY = "create_and_manage_user";
   private static final String SET_AFFILIATION_IDS_KEY = "set_affiliation_ids";
@@ -615,25 +614,13 @@ public class PolicyManagementFragment extends BaseSearchablePolicyPreferenceFrag
     mSetLockTaskFeaturesPreference = (DpcPreference) findPreference(SET_LOCK_TASK_FEATURES_KEY);
     mSetLockTaskFeaturesPreference.setOnPreferenceClickListener(this);
     mSetLockTaskFeaturesPreference.setCustomConstraint(this::validateAffiliatedUserAfterP);
+    Preference cloneAppsPref = findPreference(CLONE_APPS_FROM_PERSONAL_KEY);
+    if (cloneAppsPref != null) {
+      cloneAppsPref.setOnPreferenceClickListener(this);
+    }
     findPreference(START_LOCK_TASK).setOnPreferenceClickListener(this);
     findPreference(RELAUNCH_IN_LOCK_TASK).setOnPreferenceClickListener(this);
     findPreference(STOP_LOCK_TASK).setOnPreferenceClickListener(this);
-    mCreateManagedProfilePreference = (DpcPreference) findPreference(CREATE_MANAGED_PROFILE_KEY);
-    mCreateManagedProfilePreference.setOnPreferenceClickListener(this);
-    mCreateManagedProfilePreference.setCustomConstraint(this::validateCompModeBeforeR);
-    mCreateAndManageUserPreference = (DpcPreference) findPreference(CREATE_AND_MANAGE_USER_KEY);
-    mCreateAndManageUserPreference.setOnPreferenceClickListener(this);
-    mCreateAndManageUserPreference.setCustomConstraint(this::validateNotHsumMode);
-    findPreference(REMOVE_USER_KEY).setOnPreferenceClickListener(this);
-    findPreference(SWITCH_USER_KEY).setOnPreferenceClickListener(this);
-    findPreference(START_USER_IN_BACKGROUND_KEY).setOnPreferenceClickListener(this);
-    findPreference(STOP_USER_KEY).setOnPreferenceClickListener(this);
-    mEnableLogoutPreference = (DpcSwitchPreference) findPreference(ENABLE_LOGOUT_KEY);
-    mEnableLogoutPreference.setOnPreferenceChangeListener(this);
-    findPreference(SET_USER_SESSION_MESSAGE_KEY).setOnPreferenceClickListener(this);
-    mLogoutUserPreference = (DpcPreference) findPreference(LOGOUT_USER_KEY);
-    mLogoutUserPreference.setOnPreferenceClickListener(this);
-    mLogoutUserPreference.setCustomConstraint(this::validateAffiliatedUserAfterP);
     findPreference(SET_AFFILIATION_IDS_KEY).setOnPreferenceClickListener(this);
     mAffiliatedUserPreference = findPreference(AFFILIATED_USER_KEY);
     mEphemeralUserPreference = findPreference(EPHEMERAL_USER_KEY);
@@ -650,8 +637,6 @@ public class PolicyManagementFragment extends BaseSearchablePolicyPreferenceFrag
     mDisableScreenCaptureOnParentSwitchPreference =
         (DpcSwitchPreference) findPreference(DISABLE_SCREEN_CAPTURE_ON_PARENT_KEY);
     mDisableScreenCaptureOnParentSwitchPreference.setOnPreferenceChangeListener(this);
-    mMuteAudioSwitchPreference = (SwitchPreference) findPreference(MUTE_AUDIO_KEY);
-    mMuteAudioSwitchPreference.setOnPreferenceChangeListener(this);
 
     if ((isManagedProfileOwner() || isDeviceOwner()) && Util.SDK_INT >= VERSION_CODES.S) {
       mPreferentialNetworkServiceSwitchPreference =
@@ -667,34 +652,10 @@ public class PolicyManagementFragment extends BaseSearchablePolicyPreferenceFrag
     findPreference(SYSTEM_UPDATE_POLICY_KEY).setOnPreferenceClickListener(this);
     findPreference(SYSTEM_UPDATE_PENDING_KEY).setOnPreferenceClickListener(this);
     findPreference(SET_ALWAYS_ON_VPN_KEY).setOnPreferenceClickListener(this);
-    findPreference(SET_GLOBAL_HTTP_PROXY_KEY).setOnPreferenceClickListener(this);
-    findPreference(CLEAR_GLOBAL_HTTP_PROXY_KEY).setOnPreferenceClickListener(this);
-    findPreference(SET_PRIVATE_DNS_MODE_KEY).setOnPreferenceClickListener(this);
     findPreference(NETWORK_STATS_KEY).setOnPreferenceClickListener(this);
     findPreference(DELEGATED_CERT_INSTALLER_KEY).setOnPreferenceClickListener(this);
-    mDisableStatusBarPreference = (DpcPreference) findPreference(DISABLE_STATUS_BAR);
-    mDisableStatusBarPreference.setOnPreferenceClickListener(this);
-    mDisableStatusBarPreference.setCustomConstraint(this::validateAffiliatedUserAfterP);
-    mDisableStatusBarPreference.addCustomConstraint(this::validateDeviceOwnerBeforeP);
-    mReenableStatusBarPreference = (DpcPreference) findPreference(REENABLE_STATUS_BAR);
-    mReenableStatusBarPreference.setOnPreferenceClickListener(this);
-    mReenableStatusBarPreference.setCustomConstraint(this::validateAffiliatedUserAfterP);
-    mReenableStatusBarPreference.addCustomConstraint(this::validateDeviceOwnerBeforeP);
-    mDisableKeyguardPreference = (DpcPreference) findPreference(DISABLE_KEYGUARD);
-    mDisableKeyguardPreference.setOnPreferenceClickListener(this);
-    mDisableKeyguardPreference.setCustomConstraint(this::validateAffiliatedUserAfterP);
-    mDisableKeyguardPreference.addCustomConstraint(this::validateDeviceOwnerBeforeP);
-    mReenableKeyguardPreference = (DpcPreference) findPreference(REENABLE_KEYGUARD);
-    mReenableKeyguardPreference.setOnPreferenceClickListener(this);
-    mReenableKeyguardPreference.setCustomConstraint(this::validateAffiliatedUserAfterP);
-    mReenableKeyguardPreference.addCustomConstraint(this::validateDeviceOwnerBeforeP);
-    findPreference(START_KIOSK_MODE).setOnPreferenceClickListener(this);
-    mStayOnWhilePluggedInSwitchPreference =
-        (SwitchPreference) findPreference(STAY_ON_WHILE_PLUGGED_IN);
-    mStayOnWhilePluggedInSwitchPreference.setOnPreferenceChangeListener(this);
     findPreference(REMOVE_MANAGED_PROFILE_KEY).setOnPreferenceClickListener(this);
     findPreference(FACTORY_RESET_DEVICE_KEY).setOnPreferenceClickListener(this);
-    findPreference(REMOVE_DEVICE_OWNER_KEY).setOnPreferenceClickListener(this);
     mEnableBackupServicePreference = (DpcSwitchPreference) findPreference(ENABLE_BACKUP_SERVICE);
     mEnableBackupServicePreference.setOnPreferenceChangeListener(this);
     mEnableBackupServicePreference.setCustomConstraint(this::validateDeviceOwnerBeforeQ);
@@ -708,7 +669,10 @@ public class PolicyManagementFragment extends BaseSearchablePolicyPreferenceFrag
       mEnableUsbDataSignalingPreference.setChecked(true);
       mEnableUsbDataSignalingPreference.setCustomConstraint(() -> R.string.not_for_this_device);
     }
-    findPreference(REQUEST_BUGREPORT_KEY).setOnPreferenceClickListener(this);
+    Preference reqBugreport = findPreference(REQUEST_BUGREPORT_KEY);
+    if (reqBugreport != null) {
+      reqBugreport.setOnPreferenceClickListener(this);
+    }
     mEnableSecurityLoggingPreference = (SwitchPreference) findPreference(ENABLE_SECURITY_LOGGING);
     mEnableSecurityLoggingPreference.setOnPreferenceChangeListener(this);
     mRequestSecurityLogsPreference = (DpcPreference) findPreference(REQUEST_SECURITY_LOGS);
@@ -750,8 +714,6 @@ public class PolicyManagementFragment extends BaseSearchablePolicyPreferenceFrag
         (DpcPreference) findPreference(INSTALL_EXISTING_PACKAGE_KEY);
     mInstallExistingPackagePreference.setOnPreferenceClickListener(this);
     mInstallExistingPackagePreference.setCustomConstraint(this::validateAffiliatedUserAfterP);
-    findPreference(INSTALL_APK_PACKAGE_KEY).setOnPreferenceClickListener(this);
-    findPreference(UNINSTALL_PACKAGE_KEY).setOnPreferenceClickListener(this);
     findPreference(HIDE_APPS_KEY).setOnPreferenceClickListener(this);
     mHideAppsParentPreference = (DpcPreference) findPreference(HIDE_APPS_PARENT_KEY);
     mHideAppsParentPreference.setOnPreferenceClickListener(this);
@@ -761,7 +723,6 @@ public class PolicyManagementFragment extends BaseSearchablePolicyPreferenceFrag
     findPreference(SUSPEND_APPS_KEY).setOnPreferenceClickListener(this);
     findPreference(UNSUSPEND_APPS_KEY).setOnPreferenceClickListener(this);
     findPreference(CLEAR_APP_DATA_KEY).setOnPreferenceClickListener(this);
-    findPreference(KEEP_UNINSTALLED_PACKAGES).setOnPreferenceClickListener(this);
     findPreference(MANAGED_CONFIGURATIONS_KEY).setOnPreferenceClickListener(this);
     findPreference(DISABLE_METERED_DATA_KEY).setOnPreferenceClickListener(this);
     findPreference(GENERIC_DELEGATION_KEY).setOnPreferenceClickListener(this);
@@ -784,7 +745,6 @@ public class PolicyManagementFragment extends BaseSearchablePolicyPreferenceFrag
     mLockdownAdminConfiguredNetworksPreference.setOnPreferenceChangeListener(this);
     findPreference(MODIFY_WIFI_CONFIGURATION_KEY).setOnPreferenceClickListener(this);
     findPreference(MODIFY_OWNED_WIFI_CONFIGURATION_KEY).setOnPreferenceClickListener(this);
-    findPreference(REMOVE_NOT_OWNED_WIFI_CONFIGURATION_KEY).setOnPreferenceClickListener(this);
     final CustomConstraint allowTransferOwnershipChecker =
         () -> mCanTransferOwnership ? NO_CUSTOM_CONSTRAINT : R.string.requires_different_build;
     DpcPreference transferOwnershipPreference = findPreference(TRANSFER_OWNERSHIP_KEY);
@@ -800,7 +760,6 @@ public class PolicyManagementFragment extends BaseSearchablePolicyPreferenceFrag
         (DpcPreference) findPreference(SET_USER_RESTRICTIONS_PARENT_KEY);
     mUserRestrictionsParentPreference.setOnPreferenceClickListener(this);
 
-    findPreference(REBOOT_KEY).setOnPreferenceClickListener(this);
     findPreference(SET_SHORT_SUPPORT_MESSAGE_KEY).setOnPreferenceClickListener(this);
     findPreference(SET_LONG_SUPPORT_MESSAGE_KEY).setOnPreferenceClickListener(this);
     findPreference(SET_NEW_PASSWORD).setOnPreferenceClickListener(this);
@@ -825,7 +784,6 @@ public class PolicyManagementFragment extends BaseSearchablePolicyPreferenceFrag
 
     findPreference(SET_PROFILE_NAME_KEY).setOnPreferenceClickListener(this);
 
-    findPreference(MANAGE_OVERRIDE_APN_KEY).setOnPreferenceClickListener(this);
     findPreference(MANAGED_SYSTEM_UPDATES_KEY).setOnPreferenceClickListener(this);
 
     findPreference(CROSS_PROFILE_CALENDAR_KEY).setOnPreferenceClickListener(this);
@@ -848,19 +806,6 @@ public class PolicyManagementFragment extends BaseSearchablePolicyPreferenceFrag
     findPreference(CREDENTIAL_MANAGER_CLEAR_POLICY_KEY).setOnPreferenceClickListener(this);
     findPreference(MANAGE_ESIM_KEY).setOnPreferenceClickListener(this);
 
-    DpcPreference bindDeviceAdminPreference =
-        (DpcPreference) findPreference(BIND_DEVICE_ADMIN_POLICIES);
-    bindDeviceAdminPreference.setCustomConstraint(
-        () ->
-            (Util.getBindDeviceAdminTargetUsers(getActivity()).size() == 1)
-                ? NO_CUSTOM_CONSTRAINT
-                : R.string.require_one_po_to_bind);
-    bindDeviceAdminPreference.setOnPreferenceClickListener(this);
-
-    mSetAutoTimeRequiredPreference =
-        (DpcSwitchPreference) findPreference(SET_AUTO_TIME_REQUIRED_KEY);
-    mSetAutoTimeRequiredPreference.addCustomConstraint(this::validateDeviceOwnerBeforeO);
-    mSetAutoTimeRequiredPreference.setOnPreferenceChangeListener(this);
     mSetAutoTimePreference = (DpcSwitchPreference) findPreference(SET_AUTO_TIME_KEY);
     mSetAutoTimePreference.setOnPreferenceChangeListener(this);
     mSetAutoTimeZonePreference = (DpcSwitchPreference) findPreference(SET_AUTO_TIME_ZONE_KEY);
@@ -869,12 +814,6 @@ public class PolicyManagementFragment extends BaseSearchablePolicyPreferenceFrag
     mSetDeviceOrganizationNamePreference =
         (EditTextPreference) findPreference(SET_DEVICE_ORGANIZATION_NAME_KEY);
     mSetDeviceOrganizationNamePreference.setOnPreferenceChangeListener(this);
-
-    mSetLocationEnabledPreference = (DpcSwitchPreference) findPreference(SET_LOCATION_ENABLED_KEY);
-    mSetLocationEnabledPreference.setOnPreferenceChangeListener(this);
-
-    mSetLocationModePreference = (DpcSwitchPreference) findPreference(SET_LOCATION_MODE_KEY);
-    mSetLocationModePreference.setOnPreferenceChangeListener(this);
 
     mSuspendPersonalApps = (DpcSwitchPreference) findPreference(SUSPEND_PERSONAL_APPS_KEY);
     mSuspendPersonalApps.setOnPreferenceChangeListener(this);
@@ -1040,7 +979,10 @@ public class PolicyManagementFragment extends BaseSearchablePolicyPreferenceFrag
   @TargetApi(VERSION_CODES.N)
   public boolean onPreferenceClick(Preference preference) {
     String key = preference.getKey();
-    if (MANAGE_LOCK_TASK_LIST_KEY.equals(key)) {
+    if (CLONE_APPS_FROM_PERSONAL_KEY.equals(key)) {
+      showFragment(new CloneAppsFragment());
+      return true;
+    } else if (MANAGE_LOCK_TASK_LIST_KEY.equals(key)) {
       showManageLockTaskListPrompt(
           R.string.lock_task_title,
           (packages) ->
@@ -1163,7 +1105,6 @@ public class PolicyManagementFragment extends BaseSearchablePolicyPreferenceFrag
       logoutUser();
       return true;
     } else if (SET_USER_SESSION_MESSAGE_KEY.equals(key)) {
-      showFragment(new SetUserSessionMessageFragment());
       return true;
     } else if (SET_AFFILIATION_IDS_KEY.equals(key)) {
       showFragment(new ManageAffiliationIdsFragment());
@@ -1285,7 +1226,6 @@ public class PolicyManagementFragment extends BaseSearchablePolicyPreferenceFrag
       mDevicePolicyManager.setRecommendedGlobalProxy(mAdminComponentName, null /* proxyInfo */);
       return true;
     } else if (SET_PRIVATE_DNS_MODE_KEY.equals(key)) {
-      showFragment(new PrivateDnsModeFragment());
       return true;
     } else if (NETWORK_STATS_KEY.equals(key)) {
       showFragment(new NetworkUsageStatsFragment());
@@ -1373,7 +1313,6 @@ public class PolicyManagementFragment extends BaseSearchablePolicyPreferenceFrag
               .putExtra("android.app.extra.DEVICE_PASSWORD_REQUIREMENT_ONLY", true));
       return true;
     } else if (BIND_DEVICE_ADMIN_POLICIES.equals(key)) {
-      showFragment(new BindDeviceAdminFragment());
       return true;
     } else if (CROSS_PROFILE_APPS.equals(key)) {
       showFragment(new CrossProfileAppsFragment());
@@ -1413,7 +1352,6 @@ public class PolicyManagementFragment extends BaseSearchablePolicyPreferenceFrag
       showSetTimeZoneDialog();
       return true;
     } else if (MANAGE_OVERRIDE_APN_KEY.equals(key)) {
-      showFragment(new OverrideApnFragment());
       return true;
     } else if (MANAGED_SYSTEM_UPDATES_KEY.equals(key)) {
       promptInstallUpdate();
@@ -2205,7 +2143,8 @@ public class PolicyManagementFragment extends BaseSearchablePolicyPreferenceFrag
    * #BATTERY_PLUGGED_ANY}
    */
   private void updateStayOnWhilePluggedInPreference() {
-    if (!mStayOnWhilePluggedInSwitchPreference.isEnabled()) {
+    if (mStayOnWhilePluggedInSwitchPreference == null
+        || !mStayOnWhilePluggedInSwitchPreference.isEnabled()) {
       return;
     }
 
@@ -2803,7 +2742,7 @@ public class PolicyManagementFragment extends BaseSearchablePolicyPreferenceFrag
 
   @TargetApi(VERSION_CODES.P)
   private void reloadEnableLogoutUi() {
-    if (mEnableLogoutPreference.isEnabled()) {
+    if (mEnableLogoutPreference != null && mEnableLogoutPreference.isEnabled()) {
       mEnableLogoutPreference.setChecked(mDevicePolicyManager.isLogoutEnabled());
     }
   }
@@ -2820,6 +2759,9 @@ public class PolicyManagementFragment extends BaseSearchablePolicyPreferenceFrag
 
   @TargetApi(VERSION_CODES.JELLY_BEAN_MR2)
   private void reloadLocationModeUi() {
+    if (mSetLocationModePreference == null) {
+      return;
+    }
     final String locationMode =
         Settings.System.getString(getActivity().getContentResolver(), Secure.LOCATION_MODE);
     mSetLocationModePreference.setChecked(parseInt(locationMode, 0) != Secure.LOCATION_MODE_OFF);
@@ -2827,6 +2769,9 @@ public class PolicyManagementFragment extends BaseSearchablePolicyPreferenceFrag
 
   @TargetApi(VERSION_CODES.R)
   private void reloadLocationEnabledUi() {
+    if (mSetLocationEnabledPreference == null) {
+      return;
+    }
     LocationManager locationManager = getActivity().getSystemService(LocationManager.class);
     mSetLocationEnabledPreference.setChecked(locationManager.isLocationEnabled());
   }
@@ -2854,11 +2799,21 @@ public class PolicyManagementFragment extends BaseSearchablePolicyPreferenceFrag
     mInstallExistingPackagePreference.refreshEnabledState();
     mManageLockTaskListPreference.refreshEnabledState();
     mSetLockTaskFeaturesPreference.refreshEnabledState();
-    mLogoutUserPreference.refreshEnabledState();
-    mDisableStatusBarPreference.refreshEnabledState();
-    mReenableStatusBarPreference.refreshEnabledState();
-    mDisableKeyguardPreference.refreshEnabledState();
-    mReenableKeyguardPreference.refreshEnabledState();
+    if (mLogoutUserPreference != null) {
+      mLogoutUserPreference.refreshEnabledState();
+    }
+    if (mDisableStatusBarPreference != null) {
+      mDisableStatusBarPreference.refreshEnabledState();
+    }
+    if (mReenableStatusBarPreference != null) {
+      mReenableStatusBarPreference.refreshEnabledState();
+    }
+    if (mDisableKeyguardPreference != null) {
+      mDisableKeyguardPreference.refreshEnabledState();
+    }
+    if (mReenableKeyguardPreference != null) {
+      mReenableKeyguardPreference.refreshEnabledState();
+    }
   }
 
   @TargetApi(VERSION_CODES.P)
@@ -2941,6 +2896,9 @@ public class PolicyManagementFragment extends BaseSearchablePolicyPreferenceFrag
 
   @TargetApi(VERSION_CODES.LOLLIPOP)
   private void reloadSetAutoTimeRequiredUi() {
+    if (mSetAutoTimeRequiredPreference == null) {
+      return;
+    }
     boolean isAutoTimeRequired = mDevicePolicyManager.getAutoTimeRequired();
     mSetAutoTimeRequiredPreference.setChecked(isAutoTimeRequired);
   }
@@ -2969,7 +2927,7 @@ public class PolicyManagementFragment extends BaseSearchablePolicyPreferenceFrag
 
   @TargetApi(VERSION_CODES.LOLLIPOP)
   private void reloadMuteAudioUi() {
-    if (mMuteAudioSwitchPreference.isEnabled()) {
+    if (mMuteAudioSwitchPreference != null && mMuteAudioSwitchPreference.isEnabled()) {
       final boolean isAudioMuted = mDevicePolicyManager.isMasterVolumeMuted(mAdminComponentName);
       mMuteAudioSwitchPreference.setChecked(isAudioMuted);
     }
@@ -4242,22 +4200,7 @@ public class PolicyManagementFragment extends BaseSearchablePolicyPreferenceFrag
   }
 
   private void startKioskMode(String[] lockTaskArray) {
-    final ComponentName customLauncher = new ComponentName(getActivity(), KioskModeActivity.class);
-
-    // enable custom launcher (it's disabled by default in manifest)
-    mPackageManager.setComponentEnabledSetting(
-        customLauncher,
-        PackageManager.COMPONENT_ENABLED_STATE_ENABLED,
-        PackageManager.DONT_KILL_APP);
-
-    // set custom launcher as default home activity
-    mDevicePolicyManager.addPersistentPreferredActivity(
-        mAdminComponentName, Util.getHomeIntentFilter(), customLauncher);
-    Intent launchIntent = Util.getHomeIntent();
-    launchIntent.putExtra(KioskModeActivity.LOCKED_APP_PACKAGE_LIST, lockTaskArray);
-
-    startActivity(launchIntent);
-    getActivity().finish();
+    showToast("Kiosk mode removed (Work Profile only build)");
   }
 
   private void showWifiConfigCreationDialog() {
